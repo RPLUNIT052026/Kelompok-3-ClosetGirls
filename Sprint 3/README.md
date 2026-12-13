@@ -8,6 +8,8 @@
 ![Bersih](https://img.shields.io/badge/100%25-dicek_%26_dicuci-ffb3cc?style=for-the-badge)
 ![Drop](https://img.shields.io/badge/Stok_baru-Jumat_18.00-d6336c?style=for-the-badge)
  
+<a href="https://USERNAME.github.io/NAMA-REPO/"><img src="https://img.shields.io/badge/🛍️_Kunjungi_Website-d6336c?style=for-the-badge" alt="Kunjungi Website"></a>
+ 
 [🛍️ Koleksi](#-koleksi) •
 [✨ Fitur](#-fitur-gemes) •
 [💌 Cara Pesan](#-cara-pesan) •
@@ -120,7 +122,7 @@ Dihitung admin sesuai alamatmu setelah pesanan masuk.
  
 Website ini cukup satu file HTML (HTML, CSS, dan JavaScript), tanpa instalasi.
  
-**Menjalankan:** simpan file sebagai `index.html`, lalu buka di browser. Untuk online, bisa pakai GitHub Pages (**Settings → Pages → Deploy from a branch**).
+**Website sudah online** 🎉 Setiap perubahan `index.html` yang di-*commit* dan *push* ke repo akan memperbarui website.
  
 **Yang bisa diubah di dalam `index.html`:**
  
@@ -140,7 +142,7 @@ Website ini cukup satu file HTML (HTML, CSS, dan JavaScript), tanpa instalasi.
  
 ### 💕 thrift, pakai, sayang 💕
  
-📸 Instagram: **@closetgirls**
+
  
 © 2026 Closet Girls Thriftshop
  

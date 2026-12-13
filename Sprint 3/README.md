@@ -4,9 +4,6 @@
  
 ### 🎀 Lemari impianmu, tanpa bikin dompet menangis 🎀
  
-![1 of 1](https://img.shields.io/badge/1_of_1-cuma_ada_satu-f78bb1?style=for-the-badge)
-![Bersih](https://img.shields.io/badge/100%25-dicek_%26_dicuci-ffb3cc?style=for-the-badge)
-![Drop](https://img.shields.io/badge/Stok_baru-Jumat_18.00-d6336c?style=for-the-badge)
  
 <a href="https://USERNAME.github.io/NAMA-REPO/"><img src="https://img.shields.io/badge/🛍️_Kunjungi_Website-d6336c?style=for-the-badge" alt="Kunjungi Website"></a>
  

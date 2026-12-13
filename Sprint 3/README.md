@@ -38,7 +38,7 @@ Karena tiap barang cuma ada satu, gayamu **dijamin nggak kembaran** 💅
 | 👗 **Dress** | 5 | Dress floral, polkadot, set blouse + rok |
 | 🧥 **Outer** | 9 | Cardigan tweed, cardigan pita 3D, hoodie |
  
-**34 pilihan preloved • Rp50.000 sampai Rp110.000**
+
  
 </div>
  

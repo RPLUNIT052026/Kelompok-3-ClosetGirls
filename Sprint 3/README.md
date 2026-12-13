@@ -1,6 +1,6 @@
 <div align="center">
  
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:ffc9da,100:f78bb1&height=220&section=header&text=Closet%20Girls&fontSize=62&fontColor=5a1228&desc=Thrift%20Shop%20%E2%99%A1%20Baju%20bekas%2C%20gaya%20baru!&descSize=19&descAlignY=60" alt="Closet Girls Thriftshop" width="100%">
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:ffc9da,100:f78bb1&height=220&section=header&text=Closet%20Girls&fontSize=55&fontColor=5a1228&desc=Thrift%20Shop%20%E2%99%A1%20Baju%20bekas%2C%20gaya%20baru!&descSize=19&descAlignY=60" alt="Closet Girls Thriftshop" width="100%">
  
 ### 🎀 Lemari impianmu, tanpa bikin dompet menangis 🎀
  

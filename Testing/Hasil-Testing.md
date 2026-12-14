@@ -1,115 +1,92 @@
-# Dokumentasi Pengujian — ClosetGirls Thrift Store
-
-## 1. Tujuan
-
-Memastikan fitur utama aplikasi (registrasi/login, katalog dan pencarian, keranjang, checkout) berjalan sesuai harapan, serta menemukan bug sedini mungkin.
-
-## 2. Ruang lingkup & pendekatan
-
-| Pendekatan | Cakupan | Alat |
-|---|---|---|
-| **Unit/logic test otomatis** | Logika di `js/`: utilitas, data produk, pencarian & filter, keranjang, validasi auth, checkout | `node:test` bawaan Node.js |
-| **Functional test di browser** | Alur pengguna sungguhan: mengetik, mengeklik, berpindah halaman, tampilan ponsel | Chromium (Playwright) |
-
-Test otomatis menjalankan **kode asli** di folder `js/` pada lingkungan browser tiruan (`tests/helpers/env.js`: `localStorage`, `document`, dan elemen palsu). Jadi yang diuji adalah kode yang sama dengan yang dipakai aplikasi, bukan salinan.
-
-**Di luar cakupan:** tampilan visual/CSS, performa, keamanan (aplikasi ini simulasi tanpa backend), dan uji lintas-browser menyeluruh.
-
-## 3. Lingkungan pengujian
-
-| Item | Nilai |
+# Dokumentasi Hasil Testing — Closet Girls Thriftshop
+ 
+*Disusun oleh Claude · 14 Desember 2026 · berkas yang diuji: `index__4_.html`*
+ 
+## Ringkasan
+ 
+Dari **26 skenario**, **16 lulus dan 10 gagal**. Alur utama (katalog, keranjang, daftar/masuk, checkout ke WhatsApp) berjalan tanpa error JavaScript pada data normal. Yang sebaiknya diperbaiki sebelum dipakai pembeli: klaim harga yang tidak sesuai, data pembeli sebelumnya yang masih tampil di form checkout, dan barang “1 of 1” yang bisa dipesan ulang.
+ 
+Dokumen pengujian lama (folder `js/`, 60 test `npm test`, Virtual Account, QRIS, ongkir Rp10.000) menjelaskan aplikasi dengan struktur yang berbeda. Hasilnya **tidak berlaku** untuk berkas ini dan tidak dipakai di sini.
+ 
+## Analisis kode
+ 
+Aplikasi ini berupa satu berkas HTML (963 baris) berisi CSS dan JavaScript tanpa backend.
+ 
+| Bagian | Cara kerja |
 |---|---|
-| Node.js (test otomatis) | v24.21.0 |
-| Browser (test fungsional) | Google Chrome Version 154.0.8037.98 |
-| Perangkat/OS | Axioo HYPE 7 amd x8/Windows 11 |
-| Cara menjalankan app | buka `index.html` |
-
-## 4. Menjalankan test otomatis
-
-```bash
-npm test
-```
-
-### Hasil terakhir
-
-| Testing | Jumlah |
-|---|---|
-| Total test | 60 |
-| Lulus | 58 |
-| Gagal | 0 |
-| Bug yang diketahui | 2 |
-
-Test dibagi per berkas:
-
-| Berkas | Yang diuji |
-|---|---|
-| `tests/utils.test.js` | format Rupiah, `getProduct`, `store` (termasuk data rusak) |
-| `tests/products.test.js` | id unik, field wajib, kategori valid, file gambar ada |
-| `tests/search.test.js` | pencarian, filter kategori, urut harga, favorit |
-| `tests/cart.test.js` | tambah, ubah jumlah (min 1, maks 99), hapus, kosongkan, subtotal, badge |
-| `tests/auth.test.js` | registrasi, login, validasi form, penjagaan halaman, logout |
-| `tests/checkout.test.js` | total + ongkir, validasi alamat/bank, VA per bank, QRIS, simpan pesanan |
-
-## 5. Skenario uji (test case)
-
-Kolom **Otomatis** menunjukkan berkas test otomatis yang juga mencakup skenario tersebut. Kolom **Hasil aktual** berisi hasil pengujian langsung di browser (lihat bagian 3 untuk cara pelaksanaannya).
-
-| ID | Fitur | Langkah | Hasil diharapkan | Otomatis | Hasil aktual | Status |
-|---|---|---|---|---|---|---|
-| TC-01 | Registrasi | Isi semua data valid, klik Daftar | Akun tersimpan, masuk ke beranda | auth | Setelah klik Daftar, diarahkan ke beranda (home.html). Akun tersimpan (1 akun, email sari@mail.com). Beranda menampilkan 8 produk. | ✅ Lulus |
-| TC-02 | Registrasi | Daftar dengan email yang sudah terdaftar | Muncul "Email ini sudah terdaftar" | auth | Muncul pesan error "Email ini sudah terdaftar. Silakan login.". Tetap di halaman registrasi, akun tidak digandakan. | ✅ Lulus |
-| TC-03 | Registrasi | Nama < 2 huruf, email salah, telepon "123", sandi < 6, konfirmasi beda | Muncul pesan error sesuai, akun tidak dibuat | auth | Semua kasus ditolak dan tidak ada akun dibuat: nama 1 huruf → "Nama lengkap minimal 2 karakter."; email "bukan-email" → "Masukkan alamat email yang valid."; telepon "123" → "Nomor telepon harus 9–15 digit."; sandi 3 karakter → "Kata sandi minimal 6 karakter."; konfirmasi beda → "Konfirmasi kata sandi tidak sama.". | ✅ Lulus |
-| TC-04 | Login | Email/sandi salah | Muncul "Email atau kata sandi salah" | auth | sandi salah → "Email atau kata sandi salah. Belum punya akun? Daftar dulu."; email tidak terdaftar → "Email atau kata sandi salah. Belum punya akun? Daftar dulu.". Tidak ada sesi yang dibuat. | ✅ Lulus |
-| TC-05 | Akses halaman | Buka `pages/cart.html` tanpa login | Diarahkan ke halaman login | auth | Membuka cart.html tanpa login langsung dialihkan ke /pages/login.html. | ✅ Lulus |
-| TC-06 | Pencarian | Ketik "hoodie" | Hanya produk hoodie tampil | search | Dari 14 produk, mengetik "hoodie" menyisakan 3 produk: Hoodie Oversize Cream, Hoodie Pink Pastel, Hoodie Zip Abu. | ✅ Lulus |
-| TC-07 | Pencarian | Ketik kata acak | Muncul "Produk tidak ditemukan" | search | Mengetik "zzzxxyy" menampilkan pesan: "Tidak ada hasil Produk tidak ditemukan. Coba kata kunci atau kategori lain.". | ✅ Lulus |
-| TC-08 | Filter/urut | Klik tombol filter berulang | Urutan: Terbaru → Termurah → Termahal | search | Klik filter 3x: "Urutkan: Harga terendah" (harga pertama Rp60.000, terakhir Rp120.000) → "Urutkan: Harga tertinggi" (harga pertama Rp120.000, terakhir Rp60.000) → "Urutkan: Terbaru" (harga pertama Rp85.000, terakhir Rp80.000). Urutan kembali ke awal pada klik ke-3. | ✅ Lulus |
-| TC-09 | Keranjang | Tambah produk yang sama 2x | Jumlah jadi 2, badge ikut berubah | cart | Klik "Tambah ke Keranjang" 2x pada produk yang sama: toast "Masuk ke keranjang", badge keranjang menunjukkan 2. Di keranjang hanya ada 1 baris dengan jumlah 2. | ✅ Lulus |
-| TC-10 | Keranjang | Kurangi jumlah saat qty 1 | Tetap 1 | cart | Tombol minus ditekan 2x saat jumlah 1: jumlah tetap 1, produk tidak terhapus. | ✅ Lulus |
-| TC-11 | Keranjang | Hapus satu produk, lalu kosongkan semua | Item hilang, tampil "Keranjang masih kosong" | cart | Hapus 1 produk: tersisa 1 produk (Blouse Floral Lengan Puff). Klik ikon tempat sampah + konfirmasi OK: tampil "Keranjang masih kosong Yuk, pilih pakaian thrift favoritmu. Lihat katalog", bar total tersembunyi, data keranjang kosong. | ✅ Lulus |
-| TC-12 | Checkout | Bayar tanpa alamat / tanpa memilih bank | Muncul peringatan, pesanan tidak dibuat | checkout | tanpa alamat → toast "Tambahkan alamat pengiriman dulu"; ada alamat tapi belum pilih bank → toast "Pilih bank untuk transfer dulu". Tidak ada pesanan tersimpan. | ✅ Lulus |
-| TC-13 | Checkout | Data lengkap, Transfer Bank atau QRIS | Pesanan tersimpan, VA/QRIS tampil, keranjang kosong | checkout | Transfer Bank (BCA): subtotal Rp238.000, ongkir Rp10.000, total Rp248.000. Setelah Bayar muncul popup "Pesanan berhasil dibuat Transfer ke Virtual Account BCA 3960 5197 4155 3 Total Rp248.000 (nomor ini hanya simulasi) Kembali ke beranda…". Pesanan tersimpan (1), keranjang kosong. Uji QRIS: popup "Pesanan berhasil dibuat Pembayaran via QRIS sebesar Rp100.000 (simulasi). Kembali ke beranda…". Bukti: `docs/screenshots/tc13-checkout-berhasil.png`. | ✅ Lulus |
-| TC-14 | Favorit | Klik ikon hati di detail produk, buka `catalog.html?fav=1` | Produk muncul di daftar favorit | search | Klik ikon hati: toast "Ditambahkan ke favorit". Di catalog.html?fav=1 judul halaman "FAVORIT" dan tampil 1 produk (Blouse Floral Lengan Puff). | ✅ Lulus |
-| TC-15 | Logout | Klik logout | Sesi hilang, kembali ke login | auth | Menu "Keluar Akun" membuka halaman konfirmasi ("Yakin ingin keluar?"). Setelah klik Keluar, diarahkan ke login.html dan sesi terhapus. | ✅ Lulus |
-| TC-16 | Tampilan | Klik ikon mata di kolom kata sandi | Sandi tampil/tersembunyi bergantian | — | Tipe input sandi berubah password → text → password setiap klik ikon mata (label tombol berubah menjadi "Sembunyikan kata sandi" saat tampil). | ✅ Lulus |
-| TC-17 | Detail produk | Buka `product-detail.html?id=9999` | Muncul "Produk tidak ditemukan" | — | Muncul pesan "Produk tidak ditemukan Produk ini mungkin sudah terjual. Kembali ke katalog" dengan tombol "Kembali ke katalog"; tombol Tambah/Beli disembunyikan. | ✅ Lulus |
-| TC-18 | Profil | Ubah alamat lewat menu profil, lalu buka checkout | Alamat baru terisi di checkout | — | Alamat diubah lewat menu Alamat (toast "Alamat disimpan"). Di halaman checkout, alamat terisi otomatis: "Jl. Kenanga 5, Medan". | ✅ Lulus |
-| TC-19 | Responsif | Buka di ukuran ponsel (375×812) | Tata letak tidak pecah, navigasi bawah terlihat | — | Viewport 375×812 (ukuran ponsel). home: tanpa scroll horizontal, navigasi bawah terlihat; catalog: tanpa scroll horizontal, navigasi bawah terlihat; cart: tanpa scroll horizontal, navigasi bawah terlihat; checkout: tanpa scroll horizontal, navigasi bawah terlihat; profile: tanpa scroll horizontal, navigasi bawah terlihat; product-detail: tanpa scroll horizontal, navigasi bawah terlihat. Bukti: `docs/screenshots/tc19-mobile-beranda.png`. | ✅ Lulus |
-| TC-20 | Data | Refresh halaman setelah menambah ke keranjang | Isi keranjang tetap ada | — | Setelah menambah produk lalu me-refresh halaman keranjang, isi keranjang tetap ada (1 produk: Tunik Hitam Etnik Tali). | ✅ Lulus |
-| TC-21 | Registrasi (kasus tepi) | Daftar dengan telepon 16 digit `1234567890123456` | Ditolak karena melebihi 15 digit | — | telepon 16 digit "1234567890123456" DITERIMA: akun terbuat dan langsung masuk ke beranda tanpa pesan error (harusnya ditolak). → **BUG-01**. | ❌ Gagal |
-| TC-22 | Registrasi (kasus tepi) | Daftar dengan telepon `---------` | Ditolak karena bukan nomor telepon | — | telepon "---------" DITERIMA: akun terbuat dan langsung masuk ke beranda tanpa pesan error (harusnya ditolak). → **BUG-02**. | ❌ Gagal |
-
-Keterangan status: ✅ lulus · ❌ gagal. Ringkasan: **20 dari 22 skenario lulus; 2 gagal (TC-21 dan TC-22) dan keduanya adalah bug yang sama dengan BUG-01 dan BUG-02.**
-
-Untuk mengulang pengujian sendiri: buka aplikasi di browser, ikuti kolom "Langkah", dan bandingkan dengan "Hasil diharapkan". Untuk memulai dari data kosong, hapus data lewat DevTools → Application → Local Storage → Clear. Tangkapan layar bukti ada di `docs/screenshots/`.
-
-## 6. Temuan bug
-
-| ID | Lokasi | Deskripsi | Dampak | Status |
-|---|---|---|---|---|
-| BUG-01 | `js/auth.js` (`initRegister`) | Pesan menyebut "9–15 digit", tetapi regex `/^[0-9+\s-]{9,16}$/` menerima hingga **16 karakter** | Nomor 16 digit lolos validasi (terbukti di browser, TC-21) | Terbuka |
-| BUG-02 | `js/auth.js` (`initRegister`) | Regex mengizinkan `+`, spasi, dan `-` di mana saja, sehingga `---------` dianggap nomor telepon valid | Nomor tidak bermakna lolos validasi (terbukti di browser, TC-22) | Terbuka |
-
-Kedua bug sudah direpresentasikan oleh test di `tests/auth.test.js` yang ditandai `{ todo: 'BUG-01' }` dan `{ todo: 'BUG-02' }`. Test tersebut saat ini *gagal sesuai harapan* tanpa menggagalkan seluruh rangkaian test.
-
-**Saran perbaikan:** wajibkan nomor diawali `+` opsional lalu angka, dan hitung jumlah **digit** saja, misalnya:
-
-```js
-const digits = phone.replace(/\D/g, '');
-if (!/^\+?[0-9\s-]+$/.test(phone) || digits.length < 9 || digits.length > 15) { /* tolak */ }
-```
-
-
-## 7. Batasan yang diketahui (bukan bug testing)
-
-- Kata sandi tersimpan sebagai teks biasa di `localStorage` (ada catatan di `js/auth.js`; ini simulasi).
-- Nomor Virtual Account dan QRIS hanya simulasi, tidak terhubung ke bank.
-- Tidak ada stok produk, jadi produk yang sama bisa dibeli tanpa batas.
-
-## 8. Kesimpulan
-
-Dari **22 skenario** yang diuji langsung di browser, **20 lulus dan 2 gagal** (TC-21 dan TC-22). Kedua kegagalan itu berasal dari bug yang sama dengan yang ditemukan test otomatis, yaitu validasi nomor telepon yang terlalu longgar (BUG-01 dan BUG-02). Test otomatis menjalankan **60 test: 58 lulus, 0 gagal, 2 `todo`** untuk bug tersebut.
-
-Fitur utama (registrasi, login/logout, penjagaan halaman, katalog, pencarian, favorit, keranjang, checkout dengan Transfer Bank dan QRIS, profil) berfungsi sesuai spesifikasi. Tidak ditemukan error JavaScript di console selama pengujian, dan tampilan pada lebar ponsel 375 px tidak memiliki scroll horizontal dengan navigasi bawah selalu terlihat.
-
-**Tindak lanjut:** perbaiki validasi telepon di `js/auth.js` (lihat saran di bagian 6), lalu hapus opsi `{ todo }` pada dua test terkait agar menjadi syarat wajib lulus.
+| Katalog | 34 produk ditulis langsung di array `PRODUCTS`; filter kategori, urut harga, favorit |
+| Mix & Match | Memadukan atasan/outer dengan bawahan |
+| Keranjang | Tiap barang maksimal 1; disimpan di `localStorage` |
+| Akun | Daftar/masuk hanya di browser; sandi disimpan sebagai hash SHA-256 |
+| Checkout | Validasi nama, nomor, alamat; pesanan dikirim lewat tautan `wa.me` ke admin |
+ 
+## Lingkungan dan metode
+ 
+Pengujian dijalankan otomatis dengan Playwright 1.63.0 di Chromium 158.0.8127.107, lewat server lokal. `window.open` diganti tiruan, sehingga tidak ada pesan WhatsApp yang benar-benar dikirim.
+ 
+## Skenario yang lulus
+ 
+| ID | Skenario | Hasil aktual | Status |
+|---|---|---|---|
+| TC-01 | Tampil katalog | 34 produk tampil | ✅ |
+| TC-02 | Filter kategori | Atasan 10, Bawahan 10, Dress 5, Outer 9 | ✅ |
+| TC-03 | Urutkan harga | Termurah mulai Rp50.000, Termahal mulai Rp110.000, Terbaru kembali ke urutan awal | ✅ |
+| TC-04 | Favorit | Tersimpan setelah refresh; bisa dibatalkan; ada pesan saat kosong | ✅ |
+| TC-05 | Tambah/hapus dari katalog | Label tombol dan angka keranjang ikut berubah | ✅ |
+| TC-06 | Isi keranjang | Subtotal benar; setelah dikosongkan, tombol Checkout nonaktif | ✅ |
+| TC-07 | Refresh halaman | Isi keranjang tetap ada | ✅ |
+| TC-08 | Mix & Match | Total benar, panah berputar, barang tidak ganda | ✅ |
+| TC-09 | Validasi pendaftaran | Email salah, sandi < 6, dan nama kosong ditolak | ✅ |
+| TC-10 | Email sudah terdaftar | Ditolak, termasuk jika beda huruf besar/kecil | ✅ |
+| TC-11 | Masuk | Sandi salah ditolak; sandi benar diterima | ✅ |
+| TC-12 | Checkout tanpa login | Diminta masuk atau daftar dulu | ✅ |
+| TC-13 | Validasi checkout | Alamat kosong ditolak; nomor `123`, `---------`, 16 digit, dan `+08…` ditolak | ✅ |
+| TC-14 | Kirim pesanan | Pesanan tersimpan, keranjang kosong, isi pesan WhatsApp sesuai | ✅ |
+| TC-15 | Hitung mundur | Benar tepat sebelum dan sesudah Jumat 18.00 | ✅ |
+| TC-16 | Tampilan ponsel 375 px | Tidak bisa digeser ke samping; menu Mix & Match dan Tentang disembunyikan sesuai CSS | ✅ |
+ 
+## Skenario yang gagal
+ 
+| ID | Skenario | Hasil aktual | Bug |
+|---|---|---|---|
+| TC-17 | Harga sesuai klaim “mulai Rp25.000” | Harga termurah Rp50.000 | BUG-01 |
+| TC-18 | Ganti akun, lalu buka checkout | Nomor dan alamat pengguna sebelumnya masih terisi | BUG-02 |
+| TC-19 | Pesan ulang barang yang sudah dipesan | Masih bisa ditambahkan ke keranjang | BUG-03 |
+| TC-20 | Tutup dialog login dengan Esc, lalu daftar dari header | Checkout terbuka sendiri | BUG-04 |
+| TC-21 | Keranjang terpisah per akun | Akun baru melihat keranjang akun sebelumnya | BUG-05 |
+| TC-22 | Tambah barang di dua tab | Barang dari tab pertama tertimpa | BUG-06 |
+| TC-23 | Data `localStorage` rusak | Katalog kosong dan muncul error pada `cg_cart`, `cg_fav`, `cg_session` | BUG-07 |
+| TC-24 | Gaya label ukuran/kondisi | Tertimpa gaya label pembayaran (padding `4px 14px`, seharusnya `0 9px`) | BUG-08 |
+| TC-25 | Keranjang tertutup tidak bisa difokus | Tombol di dalamnya masih menerima fokus | BUG-09 |
+| TC-26 | Format email `a@@b.c` | Lolos pola validasi | BUG-10 |
+ 
+## Temuan bug dan saran perbaikan
+ 
+Tingkat keparahan adalah penilaian penguji.
+ 
+| ID | Keparahan | Lokasi (baris) | Saran perbaikan |
+|---|---|---|---|
+| BUG-01 | Tinggi | 335, 397, 412, 429, 661; harga di 576–611 | Samakan teks promosi dengan harga asli. Komentar kode menyebut harga masih contoh. |
+| BUG-02 | Tinggi (privasi) | 891, 912–922 | Panggil `$('coForm').reset()` saat pengguna keluar. |
+| BUG-03 | Tinggi | 929–949 | Beri penanda `sold` pada produk. Agar berlaku untuk semua pembeli, perlu data di server atau diubah manual oleh admin. |
+| BUG-04 | Sedang | 849–855, 904–908 | Kosongkan `afterLogin` pada event `cancel` milik `authDlg`. |
+| BUG-05 | Sedang | 619–620 | Simpan keranjang dan favorit per email, atau kosongkan saat keluar. |
+| BUG-06 | Sedang | 790–793 | Dengarkan event `storage` lalu muat ulang keranjang. |
+| BUG-07 | Rendah | 619–621 | Periksa `Array.isArray` dan pastikan `session.name` ada. |
+| BUG-08 | Rendah | 297–298 | Ubah selektor menjadi `.tipbox .chips` dan `.tipbox .chips span`. |
+| BUG-09 | Rendah (aksesibilitas) | 474, 818–823 | Pasang atribut `inert` pada drawer saat tertutup. |
+| BUG-10 | Rendah | 862 | Pakai pola `^[^\s@]+@[^\s@]+\.[^\s@]+$`. |
+ 
+## Risiko dan batasan
+ 
+- Keranjang dikosongkan dan muncul “Pesanan terkirim” sebelum pembeli benar-benar menekan kirim di WhatsApp. Jika batal, admin tidak menerima pesanan.
+- Riwayat pesanan hanya tersimpan di browser pembeli.
+- Akun hanya simulasi di browser, bukan pengamanan yang sebenarnya.
+- Foto produk diambil dari tautan GitHub luar, padahal komentar kode menyebut `kolase.jpg`. Jika tautan mati, semua foto hilang.
+ 
+**Belum diuji:** tampilan foto dan font (akses luar diblokir saat pengujian), pengiriman WhatsApp sungguhan, Firefox, Safari, perangkat fisik, dan performa.
+ 
+## Kesimpulan
+ 
+Fungsi dasar toko sudah berjalan. Prioritas perbaikan: **BUG-01, BUG-02, dan BUG-03**, lalu BUG-04 sampai BUG-06. Setelah diperbaiki, ulangi TC-17 sampai TC-26 beserta alur utama.
+ 
